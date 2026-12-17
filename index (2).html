@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор стоимости услуги</title>
+</head>
+<body>
+    <h2>Калькулятор стоимости услуги</h2>
+
+    <div>
+        <p>Выберите тип услуги:</p>
+        <label>
+            <input type="radio" name="type" value="1" checked>
+            Базовая (100 руб.)
+        </label><br>
+        <label>
+            <input type="radio" name="type" value="2">
+            С опцией (200 руб.)
+        </label><br>
+        <label>
+            <input type="radio" name="type" value="3">
+            Со свойством (300 руб.)
+        </label>
+    </div>
+
+    <p>
+        <label for="count">Количество:</label>
+        <input type="text" id="count" value="1">
+    </p>
+
+    <div id="optionBox" style="display: none;">
+        <label for="option">Опция:</label>
+        <select id="option">
+            <option value="0">Без опции</option>
+            <option value="50">Упаковка (+50 руб.)</option>
+            <option value="100">Доставка (+100 руб.)</option>
+        </select>
+    </div>
+
+    <div id="propBox" style="display: none;">
+        <label>
+            <input type="checkbox" id="prop" value="150">
+            Срочное выполнение (+150 руб.)
+        </label>
+    </div>
+
+    <p id="total">Стоимость: 100 руб.</p>
+
+    <script>
+        "use strict";
+
+        document.addEventListener("DOMContentLoaded", function () {
+            var radios = document.getElementsByName("type"),
+                count = document.getElementById("count"),
+                optionBox = document.getElementById("optionBox"),
+                propBox = document.getElementById("propBox"),
+                option = document.getElementById("option"),
+                prop = document.getElementById("prop"),
+                total = document.getElementById("total"),
+                i;
+
+            function calc() {
+                var add = 0,
+                    basePrice = 100,
+                    qty = parseInt(count.value, 10),
+                    sum = 0,
+                    typeVal = 1,
+                    j;
+
+                if (isNaN(qty) || qty < 0) {
+                    qty = 0;
+                }
+
+                for (j = 0; j < radios.length; j += 1) {
+                    if (radios[j].checked) {
+                        typeVal = parseInt(radios[j].value, 10);
+                    }
+                }
+
+                if (typeVal === 2) {
+                    basePrice = 200;
+                    add = parseInt(option.value, 10);
+                } else if (typeVal === 3) {
+                    basePrice = 300;
+                    if (prop.checked) {
+                        add = parseInt(prop.value, 10);
+                    }
+                }
+
+                sum = (basePrice + add) * qty;
+                total.textContent = "Стоимость: " + sum + " руб.";
+            }
+
+            function showFields() {
+                var k,
+                    typeVal = 1;
+
+                for (k = 0; k < radios.length; k += 1) {
+                    if (radios[k].checked) {
+                        typeVal = parseInt(radios[k].value, 10);
+                    }
+                }
+
+                if (typeVal === 1) {
+                    optionBox.style.display = "none";
+                    propBox.style.display = "none";
+                } else if (typeVal === 2) {
+                    optionBox.style.display = "block";
+                    propBox.style.display = "none";
+                } else {
+                    optionBox.style.display = "none";
+                    propBox.style.display = "block";
+                }
+
+                calc();
+            }
+
+            for (i = 0; i < radios.length; i += 1) {
+                radios[i].addEventListener("change", showFields);
+            }
+
+            count.addEventListener("input", calc);
+            option.addEventListener("change", calc);
+            prop.addEventListener("change", calc);
+
+            showFields();
+        });
+    </script>
+</body>
+</html>
